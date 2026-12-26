@@ -1,6 +1,23 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { slugify, chunk, formatDuration } = require("./snippets.js");
+const { slugify, chunk, formatDuration, groupBy, truncate } = require("./snippets.js");
+
+test("groupBy collects items that share a value", () => {
+  const apple = { name: "apple", type: "fruit" };
+  const carrot = { name: "carrot", type: "vegetable" };
+  const pear = { name: "pear", type: "fruit" };
+  const groups = groupBy([apple, carrot, pear], "type");
+  assert.deepEqual([...groups.keys()], ["fruit", "vegetable"]);
+  assert.deepEqual(groups.get("fruit"), [apple, pear]);
+  assert.equal(groupBy([], "type").size, 0);
+});
+
+test("truncate shortens long text and leaves short text alone", () => {
+  assert.equal(truncate("hello", 5), "hello");
+  assert.equal(truncate("hello world", 8), "hello w…");
+  assert.equal(truncate("hello world", 7), "hello…");
+  assert.throws(() => truncate("hello", 0), RangeError);
+});
 
 test("slugify makes URL-friendly text", () => {
   assert.equal(slugify("  Hello, World! "), "hello-world");

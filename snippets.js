@@ -31,4 +31,22 @@ function formatDuration(totalSeconds) {
   return parts.join(" ");
 }
 
-module.exports = { slugify, chunk, formatDuration };
+function groupBy(items, key) {
+  const groups = new Map();
+  for (const item of items) {
+    const value = item[key];
+    if (!groups.has(value)) groups.set(value, []);
+    groups.get(value).push(item);
+  }
+  return groups;
+}
+
+function truncate(text, length) {
+  if (!Number.isInteger(length) || length < 1) {
+    throw new RangeError("length must be a positive whole number");
+  }
+  if (text.length <= length) return text;
+  return text.slice(0, length - 1).trimEnd() + "…";
+}
+
+module.exports = { slugify, chunk, formatDuration, groupBy, truncate };
